@@ -1,0 +1,11 @@
+{
+  "name": "earth-matjido-test",
+  "private": true,
+  "description": "어스 맛집 대동여지도 — 핀 렌더링 회귀 테스트 하네스",
+  "scripts": {
+    "test": "node verify.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}
