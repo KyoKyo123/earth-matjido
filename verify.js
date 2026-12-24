@@ -181,6 +181,13 @@ function makeKakao(state) {
   console.log('도보', win.eval("P.find(p=>p.n==='이쪽 김치삼겹살').walk"), '분(추정)');
   win.eval("q=''; applyFilter()");
 
+  // 13) 상호를 헷갈려 쳐도(청화옥) 실제 가게(청와옥)가 나와야 한다
+  for (const w of ['청화옥','청와옥']) {
+    win.eval(`q='${w}'; applyFilter()`);
+    chk(`'${w}' 검색 결과`, win.eval("P.filter(matchCat).map(p=>p.n).join()"), '청와옥 합정역직영점');
+  }
+  win.eval("q=''; applyFilter()");
+
   const failed = results.filter(r => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} 통과`);
   process.exit(failed.length ? 1 : 0);
