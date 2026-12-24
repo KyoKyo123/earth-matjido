@@ -195,6 +195,21 @@ function makeKakao(state) {
   chk('이쪽 카드 경로 선', win.eval('curLines.length'), 3);
   win.eval('closePanel()');
 
+  // 16) 점심 룰렛 300회 → 점심에 안 여는 가게가 한 번도 나오면 안 된다
+  win.eval(`window.__realSetTimeout=setTimeout; window.__pools=[]; window.__origReel=spinMainReel;
+    spinMainReel=(pool)=>{ __pools.push(...pool.map(p=>p.n)); }; playLeverPull=()=>{};
+    window.__mealKind='lunch'; setTimeout=(f)=>f();`);
+  for (let i = 0; i < 300; i++) win.eval('spinSlotAuto(MEAL_CATS.lunch)');
+  await new Promise(r => setTimeout(r, 300));
+  win.eval('setTimeout=window.__realSetTimeout; spinMainReel=window.__origReel; spinning=false;');
+  const seen = new Set(win.eval('__pools'));
+  chk('점심 룰렛이 실제로 돌았나', seen.size > 50, true);
+  chk('점심 룰렛에 점심 미영업 가게', win.eval('P.filter(p=>noLunchNote(p)).map(p=>p.n)').filter(n => seen.has(n)).join(), '');
+  // 17) 팀 점심에도 안 나와야 한다
+  chk('팀 점심에 점심 미영업 가게', win.eval("tlWalk=99; P.filter(p=>tlEligible(p)&&noLunchNote(p)).length"), 0);
+  // 18) 데이터: 이름 중복 없음
+  chk('이름 중복', P.length - new Set(P.map(p => p.n)).size, 0);
+
   const failed = results.filter(r => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} 통과`);
   process.exit(failed.length ? 1 : 0);
