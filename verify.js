@@ -188,6 +188,13 @@ function makeKakao(state) {
   }
   win.eval("q=''; applyFilter()");
 
+  // 14) 모든 사옥에서 경로(실선)가 없는 가게가 0곳이어야 한다 → 있으면 node add-routes.js
+  chk('경로 없는 가게', win.eval("Object.keys(TMAP_ROUTES_ALL).reduce((a,k)=>a+P.filter(p=>(k==='gyodae')===!!p.gyodae&&!TMAP_ROUTES_ALL[k][p.n]).length,0)"), 0);
+  // 15) 카드를 열면 직선 점선이 아니라 경로 선 3겹이 그려져야 한다
+  win.eval("openPanel(P.find(p=>p.n==='이쪽 김치삼겹살'))");
+  chk('이쪽 카드 경로 선', win.eval('curLines.length'), 3);
+  win.eval('closePanel()');
+
   const failed = results.filter(r => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} 통과`);
   process.exit(failed.length ? 1 : 0);
