@@ -175,6 +175,12 @@ function makeKakao(state) {
   await new Promise(r => setTimeout(r, 300));
   chk('초기화 2회 후에도 핀 유지', visibleCount(), area.length);
 
+  // 12) 검색: '이쪽' 입력 시 가게가 나와야 한다
+  win.eval("q='이쪽'; applyFilter()");
+  chk("'이쪽' 검색 결과", win.eval("P.filter(matchCat).map(p=>p.n).join()"), '이쪽 김치삼겹살');
+  console.log('도보', win.eval("P.find(p=>p.n==='이쪽 김치삼겹살').walk"), '분(추정)');
+  win.eval("q=''; applyFilter()");
+
   const failed = results.filter(r => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} 통과`);
   process.exit(failed.length ? 1 : 0);
