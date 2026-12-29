@@ -210,6 +210,26 @@ function makeKakao(state) {
   // 18) 데이터: 이름 중복 없음
   chk('이름 중복', P.length - new Set(P.map(p => p.n)).size, 0);
 
+  // 19) 고급 칩: 고급 가게만, 이름표와 함께 보이고, 해제하면 원래대로
+  const fine = P.filter(p => p.fine);
+  const chip = t => [...win.document.querySelectorAll('#chips .chip')].find(b => b.textContent.includes(t));
+  chip('고급').click();
+  chk('고급 칩 보이는 핀', visibleCount(), fine.length);
+  const cards = [...win.document.querySelectorAll('#fineList .tl-name')];
+  chk('고급 목록 가게 수', cards.length, fine.length);
+  chk('고급 목록 창 열림', win.document.getElementById('fineBg').classList.contains('open'), true);
+  cards[0].click();
+  chk('목록에서 가게 열기', win.eval('curOpen&&curOpen.n'), cards[0].textContent);
+  win.eval('closePanel()');
+  chip('전체').click();
+  chk('전체 복귀', visibleCount(), P.filter(p => !p.gyodae).length);
+  // 20) 고가 코스는 무작위 점심 뽑기에 안 나와야 한다
+  chk('점심 룰렛에 고가 코스', P.filter(p => p.course && seen.has(p.n)).length, 0);
+  // 21) 교대에는 고급 가게가 없으니 칩도 없어야 한다
+  win.eval("switchOffice('gyodae')");
+  chk('교대에 고급 칩', !!chip('고급'), false);
+  win.eval("switchOffice('square')");
+
   const failed = results.filter(r => !r.ok);
   console.log(`\n${results.length - failed.length}/${results.length} 통과`);
   process.exit(failed.length ? 1 : 0);
